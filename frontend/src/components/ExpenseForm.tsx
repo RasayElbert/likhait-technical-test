@@ -2,11 +2,43 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
+import React, {useState, useEffect} from "react";
 import { ExpenseFormData } from "../types";
 import { EXPENSE_CATEGORIES } from "../constants/categories";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import AddCategoryModal from "./AddCategoryModal";
+
+//Feature 001: Implement Expense Form Component
+// Fetch categories from API and merge with predefined categories
+import { fetchCategories } from "../services/api";
+
+
+export function ExpenseForm({
+  initialData,
+  onSubmit,
+  onCancel,
+  submitLabel = "Add Expense",
+}: ExpenseFormProps) {
+
+
+//Feature 001: Implement Expense Form Component
+// Fetch categories from API and merge with predefined categories
+const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
+const [isCategoryModalOpen, setCategoryModalOpen] = useState(false);
+
+
+useEffect(() => {
+  fetchCategories()
+    .then(setCategories)
+    .catch(err => console.error("Failed to fetch categories:", err));
+}, []);
+
+const mergedCategories = [
+  ...EXPENSE_CATEGORIES.map(name => ({ value: name, label: name })),
+  ...categories.map(c => ({ value: c.name, label: c.name })),
+];
+
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -15,12 +47,7 @@ interface ExpenseFormProps {
   submitLabel?: string;
 }
 
-export function ExpenseForm({
-  initialData,
-  onSubmit,
-  onCancel,
-  submitLabel = "Add Expense",
-}: ExpenseFormProps) {
+
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
     useExpenseForm({
       initialData,
@@ -68,17 +95,31 @@ export function ExpenseForm({
         fullWidth
         required
       />
+      
 
+      {/*Feature 001: Implement Expense Form Component*/}
+      {/* Add button to open category modal and display categories in select box */}
+        <label>Category</label>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px"  }}>
+      
       <SelectBox
-        label="Category"
-        options={categoryOptions}
+        options={mergedCategories}
         value={formData.category}
         onChange={(e) => handleChange("category", e.target.value)}
         error={errors.category}
         fullWidth
         required
       />
-
+      
+        <Button
+          type="button"
+          variant="primary"
+          size="small"
+          onClick={() => setCategoryModalOpen(true)}
+        >
+          Add New Category
+        </Button>
+        </div>
       <TextField
         label="Date"
         type="date"
@@ -109,6 +150,16 @@ export function ExpenseForm({
           </Button>
         )}
       </div>
+
+      {/*Feature 001: Implement Expense Form Component*/}
+      <AddCategoryModal
+  isOpen={isCategoryModalOpen}
+  onClose={() => setCategoryModalOpen(false)}
+  onCategoryCreated={(newCategory) => {
+    setCategories((prev) => [...prev, newCategory]);
+  }}
+/>
+
     </form>
   );
 }

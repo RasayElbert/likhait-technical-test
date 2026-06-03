@@ -8,11 +8,16 @@ import { CalendarExpenseTable } from "../components/CalendarExpenseTable";
 import { ExpenseForm } from "../components/ExpenseForm";
 import { Modal, Button } from "../vibes";
 import { COLORS } from "../constants/colors";
+import AddCategoryModal from "../components/AddCategoryModal";
+
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // FEATURE-001: Add Category Management Feature
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
@@ -148,9 +153,16 @@ const HistoryPage: React.FC = () => {
             onYearChange={handleYearChange}
           />
         </div>
-        <Button variant="primary" onClick={() => setIsModalOpen(true)}>
-          Add Expense
-        </Button>
+          <div style={{ display: "flex", gap: "16px" }}>
+          <Button variant="primary" onClick={() => setIsModalOpen(true)}>
+            Add Expense
+          </Button>
+
+          {/* FEATURE-001: Add Category Management Feature */}
+          <Button variant="primary" onClick={() => setIsCategoryModalOpen(true)}>
+            Add Category
+          </Button>
+        </div>
       </div>
 
       <MonthNavigation
@@ -169,6 +181,7 @@ const HistoryPage: React.FC = () => {
               total={total}
               totalCount={totalCount}
             />
+            
             <div style={{ marginTop: "32px" }}>
               <CalendarExpenseTable
                 expenses={expenses}
@@ -182,13 +195,27 @@ const HistoryPage: React.FC = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Add New Expense"
-      >
+        title="Add New Expense">
         <ExpenseForm
           onSubmit={handleAddExpense}
           onCancel={() => setIsModalOpen(false)}
         />
-      </Modal>
+        </Modal>
+
+        <Modal
+          isOpen={isCategoryModalOpen}
+          onClose={() => setIsCategoryModalOpen(false)}>
+
+          {/* FEATURE-001: Add Category Management Feature */}  
+          <AddCategoryModal
+            isOpen={isCategoryModalOpen}
+            onClose={() => setIsCategoryModalOpen(false)}
+            onCategoryCreated={(newCategory) => {
+              // update your category list state here
+            }}
+          />
+          </Modal>
+          
     </div>
   );
 };
