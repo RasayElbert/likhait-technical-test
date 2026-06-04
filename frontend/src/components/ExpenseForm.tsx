@@ -63,7 +63,10 @@ const mergedCategories = Array.from(
 
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
     useExpenseForm({
-      initialData,
+      initialData: {
+        ...initialData, 
+        date: initialData?.date || new Date().toISOString().split("T")[0]
+      },
       onSubmit,
     });
 
@@ -136,6 +139,8 @@ const mergedCategories = Array.from(
         error={errors.date}
         fullWidth
         required
+        //Bonus-001: Prevent Future Date Expense Creation
+        max = { new Date().toISOString().split("T")[0] }
       />
 
       <div style={buttonGroupStyle}>
