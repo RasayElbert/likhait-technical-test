@@ -13,6 +13,8 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   namespace :api do
+    # FEATURE-001: Add Category Management Feature
+    # Updating routes to include endpoints for managing categories, allowing users to create and view categories.
     resources :categories, only: [ :index, :create ]
     resources :expenses, only: [ :index, :create, :update, :destroy ]
   end

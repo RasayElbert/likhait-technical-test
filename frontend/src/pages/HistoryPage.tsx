@@ -160,7 +160,7 @@ const HistoryPage: React.FC = () => {
 
           {/* FEATURE-001: Add Category Management Feature */}
           <Button variant="primary" onClick={() => setIsCategoryModalOpen(true)}>
-            Add Category
+            Add New Category
           </Button>
         </div>
       </div>

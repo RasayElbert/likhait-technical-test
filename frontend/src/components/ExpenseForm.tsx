@@ -14,6 +14,13 @@ import AddCategoryModal from "./AddCategoryModal";
 import { fetchCategories } from "../services/api";
 
 
+interface ExpenseFormProps {
+  initialData?: Partial<ExpenseFormData>;
+  onSubmit: (data: ExpenseFormData) => Promise<void>;
+  onCancel?: () => void;
+  submitLabel?: string;
+}
+
 export function ExpenseForm({
   initialData,
   onSubmit,
@@ -22,8 +29,8 @@ export function ExpenseForm({
 }: ExpenseFormProps) {
 
 
-//Feature 001: Implement Expense Form Component
-// Fetch categories from API and merge with predefined categories
+{/*Feature 001: Implement Expense Form Component*/}
+{/* Fetch categories from API and merge with predefined categories */}
 const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
 const [isCategoryModalOpen, setCategoryModalOpen] = useState(false);
 
@@ -32,20 +39,26 @@ useEffect(() => {
   fetchCategories()
     .then(setCategories)
     .catch(err => console.error("Failed to fetch categories:", err));
-}, []);
+  }, []);
 
-const mergedCategories = [
-  ...EXPENSE_CATEGORIES.map(name => ({ value: name, label: name })),
-  ...categories.map(c => ({ value: c.name, label: c.name })),
-];
-
-
-interface ExpenseFormProps {
-  initialData?: Partial<ExpenseFormData>;
-  onSubmit: (data: ExpenseFormData) => Promise<void>;
-  onCancel?: () => void;
-  submitLabel?: string;
-}
+const mergedCategories = Array.from(
+  new Map<string, { value: string; label: string }>(
+    [
+      ...EXPENSE_CATEGORIES.map(
+        (name): [string, { value: string; label: string }] => [
+          name,
+          { value: name, label: name },
+        ]
+      ),
+      ...categories.map(
+        (c): [string, { value: string; label: string }] => [
+          c.name,
+          { value: c.name, label: c.name },
+        ]
+      ),
+    ]
+  ).values()
+);
 
 
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
@@ -65,11 +78,6 @@ interface ExpenseFormProps {
     gap: "0.5rem",
     marginTop: "0.5rem",
   };
-
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
-    value: category,
-    label: category,
-  }));
 
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
@@ -152,13 +160,28 @@ interface ExpenseFormProps {
       </div>
 
       {/*Feature 001: Implement Expense Form Component*/}
-      <AddCategoryModal
-  isOpen={isCategoryModalOpen}
-  onClose={() => setCategoryModalOpen(false)}
-  onCategoryCreated={(newCategory) => {
-    setCategories((prev) => [...prev, newCategory]);
-  }}
-/>
+     <AddCategoryModal
+        isOpen={isCategoryModalOpen}
+        onClose={() => setCategoryModalOpen(false)}
+        onCategoryCreated={(newCategory) => {
+
+          console.log("New category created:", newCategory);
+          // Ensure consistent shape
+          const categoryObj =
+            typeof newCategory === "string"
+              ? { id: Date.now(), name: newCategory }
+              : newCategory;
+
+          setCategories((prev) => [...prev, categoryObj]);
+
+          // Auto-select the new category
+          handleChange("category", categoryObj.name);
+
+          // Close the modal
+          setCategoryModalOpen(false);
+        }}
+      />
+
 
     </form>
   );

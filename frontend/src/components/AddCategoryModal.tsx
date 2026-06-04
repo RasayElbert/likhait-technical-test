@@ -27,8 +27,8 @@ const AddCategoryModal: React.FC<Props> = ({ isOpen, onClose, onCategoryCreated 
     marginTop: "0.5rem",
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = async () => {
+    if (!name.trim()) return;
     setIsSubmitting(true);
 
     try {
@@ -46,7 +46,7 @@ const AddCategoryModal: React.FC<Props> = ({ isOpen, onClose, onCategoryCreated 
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Add New Category">
-        <form onSubmit={handleSubmit} style={formStyle}>
+      <div style={formStyle}>
             <TextField
                 label="Category Name"
                 type="text"
@@ -57,14 +57,14 @@ const AddCategoryModal: React.FC<Props> = ({ isOpen, onClose, onCategoryCreated 
                 fullWidth
             />
             <div style={buttonGroupStyle}>
-                <Button type="submit" variant="primary" disabled={isSubmitting}>
+                <Button type="button" variant="primary" onClick={handleSave} disabled={isSubmitting}>
                     {isSubmitting ? "Creating..." : "Create"}
                 </Button>
                 <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
                     Cancel
                 </Button>
             </div>
-        </form>
+        </div>
     </Modal>
   );
 };
