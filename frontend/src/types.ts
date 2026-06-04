@@ -42,3 +42,11 @@ export interface DayExpenses {
   expenses: Expense[];
   total: number;
 }
+
+// FEATURE-001: Add Category Management Feature
+export interface Category {
+  id: number;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
